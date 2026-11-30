@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12324a">
+  <title>Smart College Query Chatbot</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #182d3c;
+      --muted: #647586;
+      --line: #dce5eb;
+      --paper: #ffffff;
+      --canvas: #f2f6f8;
+      --navy: #12324a;
+      --teal: #087f79;
+      --teal-soft: #e6f5f2;
+      --blue-soft: #edf4fa;
+      --amber: #98620b;
+      --amber-soft: #fff5dc;
+      --danger: #a33333;
+      --shadow: 0 12px 34px rgba(17, 44, 64, .08);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); min-height: 100vh; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .topbar {
+      background: var(--navy); color: #fff; padding: 19px max(22px, calc((100vw - 1320px) / 2));
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
+    .brand-mark {
+      display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px;
+      border: 1px solid rgba(255,255,255,.28); border-radius: 13px;
+      background: rgba(255,255,255,.11); font-size: 22px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; line-height: 1.2; letter-spacing: -.02em; }
+    .brand p { margin: 4px 0 0; color: #c7d7e1; font-size: 12px; }
+    .local-pill { display: inline-flex; gap: 8px; align-items: center; color: #d7f5ee; font-size: 12px; white-space: nowrap; }
+    .local-dot { width: 8px; height: 8px; border-radius: 50%; background: #55d5ab; box-shadow: 0 0 0 4px rgba(85,213,171,.15); }
+    .page { max-width: 1320px; margin: 0 auto; padding: 22px; }
+    .notice {
+      display: flex; gap: 12px; align-items: flex-start; padding: 13px 16px; border: 1px solid #ecd9a7;
+      border-radius: 14px; background: var(--amber-soft); color: #64470c; margin-bottom: 18px;
+      font-size: 13px; line-height: 1.45;
+    }
+    .notice strong { color: #563b04; }
+    .notice-icon { font-size: 17px; line-height: 1; margin-top: 1px; }
+    .layout { display: grid; grid-template-columns: minmax(285px, 355px) minmax(0, 1fr); gap: 18px; align-items: stretch; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
+    .library { min-height: 690px; display: flex; flex-direction: column; }
+    .card-head { padding: 19px 20px 14px; border-bottom: 1px solid var(--line); }
+    .head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .card-head h2 { margin: 0; font-size: 16px; letter-spacing: -.01em; }
+    .card-head p { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .count {
+      flex: 0 0 auto; border-radius: 999px; padding: 5px 9px; background: var(--teal-soft); color: #09655f;
+      font-size: 11px; font-weight: 700;
+    }
+    .library-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px 16px 12px; }
+    .btn {
+      border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); padding: 9px 11px;
+      font-size: 12px; font-weight: 650; transition: background .15s ease, border-color .15s ease, transform .15s ease;
+    }
+    .btn:hover { background: #f5f9fb; border-color: #b9cad5; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn-primary:hover { background: #066e69; border-color: #066e69; }
+    .btn-quiet { color: #456071; background: var(--blue-soft); border-color: transparent; }
+    .btn-danger { color: var(--danger); border-color: #efd5d5; background: #fff9f9; }
+    .full { width: 100%; }
+    .category-list { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 16px 12px; }
+    .category-filter { border: 1px solid var(--line); border-radius: 999px; background: white; color: #526676; padding: 6px 9px; font-size: 11px; }
+    .category-filter.active { background: var(--navy); color: white; border-color: var(--navy); }
+    .library-list { padding: 0 13px 14px; display: grid; gap: 9px; overflow: auto; max-height: 420px; }
+    .entry { padding: 12px; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+    .entry-top { display: flex; align-items: center; justify-content: space-between; gap: 9px; margin-bottom: 7px; }
+    .tag { display: inline-block; border-radius: 999px; background: var(--blue-soft); color: #36576b; padding: 4px 8px; font-size: 10px; font-weight: 700; }
+    .entry h3 { margin: 0; font-size: 12px; line-height: 1.42; }
+    .entry p { margin: 6px 0 0; font-size: 11px; line-height: 1.45; color: var(--muted); }
+    .entry-actions { display: flex; gap: 6px; }
+    .mini-btn { padding: 4px 7px; border: 0; border-radius: 7px; background: #f1f5f7; color: #4a6070; font-size: 10px; }
+    .mini-btn:hover { background: #e5edf1; }
+    .empty-library { border: 1px dashed #c7d4dc; border-radius: 13px; padding: 18px 14px; text-align: center; color: var(--muted); font-size: 12px; line-height: 1.5; background: #f9fbfc; }
+    .empty-library strong { color: var(--ink); display: block; margin-bottom: 5px; }
+    .privacy-note { margin: auto 16px 16px; padding-top: 13px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .privacy-note strong { color: #3a5364; }
+    .chat-card { min-height: 690px; display: flex; flex-direction: column; }
+    .chat-head { padding: 17px 21px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .assistant-id { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .bot-avatar { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--teal-soft); font-size: 20px; }
+    .assistant-id h2 { margin: 0; font-size: 14px; }
+    .assistant-id p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .grounding { color: #0b6a62; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .chat-body { padding: 21px; flex: 1; overflow-y: auto; min-height: 490px; max-height: calc(100vh - 295px); background: linear-gradient(180deg, #fbfdfe 0%, #f7fafb 100%); }
+    .welcome { max-width: 700px; margin: 0 auto 18px; padding: 19px; border: 1px solid #d8e8e8; border-radius: 15px; background: white; }
+    .welcome h3 { margin: 0 0 8px; font-size: 16px; }
+    .welcome p { margin: 0; color: #5f7180; font-size: 13px; line-height: 1.55; }
+    .welcome strong { color: var(--ink); }
+    .suggestion-label { margin: 18px 0 8px; color: #71818e; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; font-weight: 750; }
+    .suggestions { display: flex; flex-wrap: wrap; gap: 7px; }
+    .suggestion { padding: 7px 10px; border: 1px solid #dbe5ea; border-radius: 999px; background: #f8fbfc; color: #3e5969; font-size: 11px; }
+    .suggestion:hover { background: var(--teal-soft); border-color: #b7ddd8; }
+    .messages { display: grid; gap: 13px; max-width: 760px; margin: 0 auto; }
+    .message-row { display: flex; gap: 9px; align-items: flex-end; }
+    .message-row.user { justify-content: flex-end; }
+    .message-avatar { flex: 0 0 27px; width: 27px; height: 27px; display: grid; place-items: center; border-radius: 9px; background: var(--teal-soft); font-size: 14px; }
+    .bubble { max-width: min(82%, 620px); border: 1px solid var(--line); border-radius: 15px 15px 15px 4px; padding: 11px 13px; background: #fff; font-size: 13px; line-height: 1.52; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .user .bubble { border-color: #d2e6e6; background: #e8f4f4; border-radius: 15px 15px 4px 15px; }
+    .bubble .answer-meta { display: flex; align-items: center; gap: 6px; margin-top: 10px; color: #587383; font-size: 10px; font-weight: 650; }
+    .source-link { color: #08736e; font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+    .source-link:hover { color: #064d49; }
+    .clarify-options { display: grid; gap: 7px; margin-top: 10px; }
+    .clarify-options button { text-align: left; background: #f7fafb; border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; color: #294454; font-size: 11px; }
+    .clarify-options button:hover { background: var(--teal-soft); }
+    .contact-panel { margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .contact-panel h4 { margin: 0 0 5px; color: #294454; font-size: 11px; }
+    .contact-panel p { margin: 4px 0; color: #607482; font-size: 10px; line-height: 1.45; }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; margin: 7px 0 9px; }
+    .contact-item { display: flex; flex-wrap: wrap; gap: 3px 6px; align-items: baseline; color: #566b78; font-size: 10px; }
+    .contact-item strong { color: #344d5d; }
+    .contact-panel a { color: #08736e; font-weight: 650; text-decoration-thickness: 1px; text-underline-offset: 2px; overflow-wrap: anywhere; }
+    .contact-panel a:hover { color: #064d49; }
+    .typing { display: inline-flex; align-items: center; gap: 4px; padding: 2px 3px; }
+    .typing i { display: block; width: 5px; height: 5px; background: #6f8996; border-radius: 50%; animation: bounce 1s infinite ease-in-out; }
+    .typing i:nth-child(2) { animation-delay: .12s; } .typing i:nth-child(3) { animation-delay: .24s; }
+    @keyframes bounce { 0%,60%,100% { transform: translateY(0); opacity: .55; } 30% { transform: translateY(-4px); opacity: 1; } }
+    .composer-wrap { padding: 14px 19px 17px; background: #fff; border-top: 1px solid var(--line); }
+    .composer { display: flex; align-items: flex-end; gap: 10px; max-width: 800px; margin: 0 auto; padding: 8px; border: 1px solid #cddbe3; border-radius: 15px; background: #fff; box-shadow: 0 3px 12px rgba(17,44,64,.04); }
+    .composer:focus-within { border-color: #76bdb4; box-shadow: 0 0 0 3px rgba(8,127,121,.10); }
+    .composer textarea { flex: 1; min-height: 39px; max-height: 120px; resize: none; border: 0; outline: 0; padding: 10px 8px; color: var(--ink); font-size: 13px; line-height: 1.4; background: transparent; }
+    .composer textarea::placeholder { color: #8c9ba5; }
+    .send-btn { display: grid; place-items: center; width: 39px; height: 39px; flex: 0 0 39px; border: 0; border-radius: 11px; background: var(--teal); color: white; font-size: 17px; }
+    .send-btn:hover { background: #066e69; }
+    .send-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .privacy-caption { margin: 8px 3px 0; text-align: center; font-size: 10px; color: #80909b; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 10; padding: 20px; background: rgba(14,33,47,.48); align-items: center; justify-content: center; }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: min(570px, 100%); max-height: min(92vh, 760px); overflow: auto; border-radius: 18px; background: white; box-shadow: 0 24px 70px rgba(0,0,0,.25); }
+    .modal-head { padding: 18px 20px 14px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .modal-head h2 { margin: 0; font-size: 17px; }
+    .modal-head p { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .close-btn { width: 30px; height: 30px; border: 0; border-radius: 9px; background: #f1f5f7; color: #536978; font-size: 18px; }
+    .form { padding: 18px 20px 20px; display: grid; gap: 13px; }
+    .field { display: grid; gap: 6px; }
+    .field label { font-size: 11px; font-weight: 750; color: #304a5a; }
+    .field input, .field select, .field textarea { width: 100%; border: 1px solid #cfdbe2; border-radius: 9px; padding: 9px 10px; color: var(--ink); background: #fff; font-size: 12px; outline: none; }
+    .field textarea { min-height: 90px; resize: vertical; line-height: 1.45; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: #55aaa0; box-shadow: 0 0 0 3px rgba(8,127,121,.10); }
+    .field small { color: var(--muted); font-size: 10px; line-height: 1.4; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .check-row { display: flex; gap: 9px; align-items: flex-start; padding: 11px; border-radius: 10px; background: #f1f8f7; color: #3b5b5a; font-size: 11px; line-height: 1.45; }
+    .check-row input { margin-top: 2px; accent-color: var(--teal); }
+    .form-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; }
+    .toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 20px); z-index: 20; opacity: 0; pointer-events: none; border-radius: 11px; padding: 10px 14px; background: #17394c; color: #fff; box-shadow: var(--shadow); font-size: 12px; transition: opacity .2s ease, transform .2s ease; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 900px) {
+      .layout { display: flex; flex-direction: column; }
+      .chat-card { order: 1; min-height: 620px; }
+      .library { order: 2; min-height: auto; }
+      .library-list { max-height: 360px; }
+      .chat-body { min-height: 430px; max-height: 60vh; }
+    }
+    @media (max-width: 560px) {
+      .topbar { padding: 15px; }
+      .brand h1 { font-size: 15px; }
+      .brand p { font-size: 10px; }
+      .local-pill { font-size: 0; gap: 0; }
+      .page { padding: 13px; }
+      .notice { padding: 11px 12px; font-size: 11px; }
+      .chat-head { padding: 14px; }
+      .grounding { font-size: 9px; white-space: normal; text-align: right; }
+      .chat-body { padding: 14px; }
+      .welcome { padding: 15px; }
+      .bubble { max-width: 88%; font-size: 12px; }
+      .composer-wrap { padding: 11px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .contact-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">🎓</div>
+      <div><h1>Smart College Query Chatbot</h1><p>Student information assistant</p></div>
+    </div>
+    <div class="local-pill"><span class="local-dot" aria-hidden="true"></span>Runs locally in this browser</div>
+  </header>
+
+  <main class="page">
+    <div class="notice" role="note">
+      <span class="notice-icon" aria-hidden="true">ⓘ</span>
+      <div><strong>Set up your college answers first.</strong> This chatbot now includes public information from official IMS Engineering College pages. Answers show their sources. Fees, dates, course availability, and hostel openings can change, so open the linked page before relying on them. Information was checked on 30 November 2026.</div>
+    </div>
+
+    <div class="layout">
+      <aside class="card library" aria-label="Knowledge library">
+        <div class="card-head">
+          <div class="head-row"><div><h2>Knowledge Library</h2><p>Approved answers the chatbot can use</p></div><span class="count" id="entryCount">0 verified</span></div>
+        </div>
+        <div class="library-tools">
+          <button class="btn btn-primary" id="addEntryBtn" type="button">＋ Add answer</button>
+          <button class="btn" id="templateBtn" type="button">↓ FAQ template</button>
+          <button class="btn btn-quiet" id="importBtn" type="button">Import JSON</button>
+          <button class="btn btn-quiet" id="exportBtn" type="button">Export answers</button>
+          <input class="visually-hidden" id="fileInput" type="file" accept="application/json,.json" aria-label="Choose a JSON knowledge file">
+        </div>
+        <div class="category-list" id="categoryFilters" aria-label="Filter answers by category"></div>
+        <div class="library-list" id="entryList"></div>
+        <div class="privacy-note"><strong>Private by default</strong><br>Questions stay on this page and are not saved. Your FAQ entries are stored in this browser on this device. Nothing is sent to an AI service.</div>
+      </aside>
+
+      <section class="card chat-card" aria-label="Chat with the college assistant">
+        <div class="chat-head">
+          <div class="assistant-id"><div class="bot-avatar" aria-hidden="true">💬</div><div><h2>College Assistant</h2><p id="assistantStatus">Loaded with public IMSEC information and source links</p></div></div>
+          <div class="grounding">✓ Source-grounded answers</div>
+        </div>
+        <div class="chat-body" id="chatBody" aria-live="polite" aria-relevant="additions text">
+          <div class="welcome" id="welcome">
+            <h3>Hello! What would you like to know?</h3>
+            <p>I can help with <strong>admissions, programmes, departments, exams, campus facilities, hostels, library, placements, and activities</strong> using public information from official IMSEC pages. Answers include a source link. If I cannot find a supported answer, I will tell you instead of guessing.</p>
+            <div class="suggestion-label">Try asking about</div>
+            <div class="suggestions">
+              <button class="suggestion" type="button" data-query="What are the admission requirements?">Admissions</button>
+              <button class="suggestion" type="button" data-query="Where can I find the exam timetable?">Exam timetable</button>
+              <button class="suggestion" type="button" data-query="What departments are available?">Departments</button>
+              <button class="suggestion" type="button" data-query="What college activities are coming up?">Activities</button>
+            </div>
+          </div>
+          <div class="messages" id="messages"></div>
+        </div>
+        <div class="composer-wrap">
+          <form class="composer" id="chatForm">
+            <label class="visually-hidden" for="questionInput">Ask a college question</label>
+            <textarea id="questionInput" rows="1" maxlength="500" placeholder="Ask a question about your college…" autocomplete="off"></textarea>
+            <button class="send-btn" id="sendBtn" type="submit" aria-label="Send question">➤</button>
+          </form>
+          <div class="privacy-caption">Please do not enter passwords, student IDs, grades, or other private information.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="editorBackdrop" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+      <div class="modal-head">
+        <div><h2 id="editorTitle">Add an approved answer</h2><p>Use a current, official college source so students can verify the response.</p></div>
+        <button class="close-btn" id="closeEditorBtn" type="button" aria-label="Close">×</button>
+      </div>
+      <form class="form" id="entryForm">
+        <input type="hidden" id="entryId">
+        <div class="form-grid">
+          <div class="field"><label for="entryCategory">Topic</label><select id="entryCategory" required><option>Admissions</option><option>Departments</option><option>Examinations</option><option>Activities</option><option>General</option></select></div>
+          <div class="field"><label for="entryQuestion">Typical question</label><input id="entryQuestion" required maxlength="140" placeholder="Example: Where can I find the exam timetable?"></div>
+        </div>
+        <div class="field"><label for="entryKeywords">Other ways students may ask</label><input id="entryKeywords" maxlength="220" placeholder="exam schedule, dates, timetable"><small>Separate keywords with commas. These help match different wording.</small></div>
+        <div class="field"><label for="entryAnswer">Approved answer</label><textarea id="entryAnswer" required maxlength="900" placeholder="Write a short answer using only facts shown on the official source."></textarea></div>
+        <div class="form-grid">
+          <div class="field"><label for="entrySource">Official source title</label><input id="entrySource" required maxlength="120" placeholder="Example: Examination notice"></div>
+          <div class="field"><label for="entryUrl">Official source link</label><input id="entryUrl" type="url" required maxlength="500" placeholder="https://college.edu/... "></div>
+        </div>
+        <div class="check-row"><input id="entryVerified" type="checkbox" required><label for="entryVerified">I checked this answer against the linked official college source and confirm it is current and public.</label></div>
+        <div class="form-actions"><button class="btn" id="cancelEditorBtn" type="button">Cancel</button><button class="btn btn-primary" type="submit">Save approved answer</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+      const STORE_KEY = "smart-college-chatbot-knowledge-v1";
+      const categories = ["All", "Admissions", "Departments", "Examinations", "Activities", "General"];
+      const BUNDLE_VERSION_KEY = STORE_KEY + ":bundle-version";
+      const BUNDLE_VERSION = "imsec-2026-11-30-2";
+      const bundledEntries = [{"id":"ims-about-2002","category":"General","question":"What is IMS Engineering College Ghaziabad?","keywords":["about IMSEC","college history","established","affiliation","AICTE","AKTU","IMS Society"],"answer":"IMS Engineering College (IMSEC) is located in Ghaziabad and was established in 2002. The college is approved by AICTE and affiliated with Dr. A.P.J. Abdul Kalam Technical University (AKTU), Lucknow, under the IMS Society. See the official disclosure for the current institutional details.","sourceTitle":"IMSEC Mandatory Disclosure","sourceUrl":"https://imsec.ac.in/mandatory-disclosure","verified":true},{"id":"ims-address","category":"General","question":"Where is IMS Engineering College located?","keywords":["address","location","reach","directions","campus","NH 9","Adhyatmik Nagar","Ghaziabad"],"answer":"The official site lists the campus at NH-09, Adhyatmik Nagar, Ghaziabad, Uttar Pradesh. Check the college contact page before travelling for the latest address and directions.","sourceTitle":"Contact IMSEC","sourceUrl":"https://imsec.ac.in/about/contact-us","verified":true},{"id":"ims-general-contact","category":"General","question":"How can I contact IMS Engineering College?","keywords":["phone","telephone","email","contact number","office","help desk"],"answer":"The college website lists the main landline as 0120-4940000 and the general email as imsec@imsec.ac.in. For an admissions question, use enquiry@imsec.ac.in or the admission contact details shown on the official admissions page.","sourceTitle":"Contact IMSEC","sourceUrl":"https://imsec.ac.in/about/contact-us","verified":true},{"id":"ims-admission-contact","category":"Admissions","question":"How can I contact the IMSEC admissions office?","keywords":["admission phone","admission email","admission enquiry","toll free","9821396581","application help"],"answer":"The official admission page lists +91 9821396581/82/83 and +91 9821003291, toll-free 1800-102-8393, and enquiry@imsec.ac.in. Please confirm the current number on the official page before calling.","sourceTitle":"IMSEC Admission Procedure","sourceUrl":"https://imsec.ac.in/admissions/admission-procedure","verified":true},{"id":"ims-courses","category":"Departments","question":"What courses are offered at IMS Engineering College?","keywords":["programs","programmes","branches","degrees","BTech","MBA","MCA","MTech","course list"],"answer":"The official Courses page lists B.Tech in Biotechnology, Computer Science, Computer Science & Engineering, CSE (AI & ML), Electronics & Communication Engineering, and Information Technology. It also lists MBA, MCA, M.Tech in CSE, and M.Tech in Biotechnology. Course availability and intake can change, so check the linked page for the current list.","sourceTitle":"IMSEC Courses","sourceUrl":"https://imsec.ac.in/academics/courses","verified":true},{"id":"ims-department-info","category":"Departments","question":"Where can I find information about IMSEC departments?","keywords":["department details","HOD","faculty","branch information","subject","syllabus","department contact"],"answer":"Start with the official Courses page for the current programme list, then use its department links. The college's academics FAQ also describes how a prospective student can contact the admission cell to arrange a discussion with a department head.","sourceTitle":"IMSEC Courses and Academics FAQ","sourceUrl":"https://imsec.ac.in/academics/courses","verified":true},{"id":"ims-apply","category":"Admissions","question":"How do I apply for admission to IMSEC?","keywords":["application form","apply online","admission portal","registration","JEE Main","UPTAC counselling"],"answer":"Use the official admission procedure page to check the route and requirements for your course. The college links to its application portal at https://imsec.nopaperforms.com/. B.Tech admission information on the college page refers to JEE (Main); current counselling rules and dates must be confirmed from the latest college and UPTAC notices.","sourceTitle":"IMSEC Admission Procedure","sourceUrl":"https://imsec.ac.in/admissions/admission-procedure","verified":true},{"id":"ims-btech-eligibility","category":"Admissions","question":"What is the eligibility for regular B.Tech admission?","keywords":["BTech eligibility","12th subjects","intermediate","physics","mathematics","PCM","admission criteria"],"answer":"The IMSEC admission page says regular B.Tech applicants should have passed 10+2 or equivalent with Physics and Mathematics as compulsory subjects, plus an accepted optional subject such as Chemistry, Biotechnology, Biology, or a technical vocational subject. Exact marks, category rules, and the current counselling process can change; confirm them on the official page and current AKTU/UPTAC notices.","sourceTitle":"IMSEC Admission Procedure","sourceUrl":"https://imsec.ac.in/admissions/admission-procedure","verified":true},{"id":"ims-biotech-eligibility","category":"Admissions","question":"What are the B.Tech Biotechnology eligibility requirements?","keywords":["biotechnology eligibility","bio technology","biology","chemistry","10+2 subjects"],"answer":"The IMSEC admission page lists Physics and Mathematics or Biology as compulsory subjects, with Chemistry, Biotechnology, or a technical vocational subject as an accepted optional subject for B.Tech Biotechnology. Check the current admission notice for the latest marks and counselling requirements.","sourceTitle":"IMSEC Admission Procedure","sourceUrl":"https://imsec.ac.in/admissions/admission-procedure","verified":true},{"id":"ims-lateral-entry","category":"Admissions","question":"Can I take B.Tech lateral entry at IMSEC?","keywords":["second year entry","lateral","diploma","BSc","lateral admission"],"answer":"The IMSEC admission page lists lateral entry to the second year for candidates with a three-year engineering diploma (with some branch exclusions stated on the page), or a three-year B.Sc. degree plus 10+2 Mathematics. Confirm the current eligibility and available branches with admissions before applying.","sourceTitle":"IMSEC Admission Procedure","sourceUrl":"https://imsec.ac.in/admissions/admission-procedure","verified":true},{"id":"ims-mba-eligibility","category":"Admissions","question":"What is the eligibility for the MBA at IMSEC?","keywords":["MBA admission","management eligibility","bachelor degree","postgraduate admission"],"answer":"The IMSEC admission page lists a three-year bachelor's degree from a recognized university for MBA admission. Confirm the latest marks criteria, entrance/counselling route, and application dates with the admissions office.","sourceTitle":"IMSEC Admission Procedure","sourceUrl":"https://imsec.ac.in/admissions/admission-procedure","verified":true},{"id":"ims-mca-eligibility","category":"Admissions","question":"What is the eligibility for the MCA at IMSEC?","keywords":["MCA admission","computer applications eligibility","BCA","mathematics in 12th"],"answer":"The IMSEC admission page lists a three-year bachelor's degree with Mathematics in 10+2, or a BCA degree, for MCA admission. Confirm the latest marks criteria and counselling route on the official admissions page.","sourceTitle":"IMSEC Admission Procedure","sourceUrl":"https://imsec.ac.in/admissions/admission-procedure","verified":true},{"id":"ims-deadlines","category":"Admissions","question":"When do IMSEC applications or admissions start?","keywords":["admission dates","application deadline","last date","start date","when apply","2026 admission"],"answer":"Admission dates change by programme and counselling cycle. Check the latest notices on the official IMSEC website and the relevant UPTAC/AKTU notice, or contact the admission office. I do not have a fixed current deadline to give you.","sourceTitle":"IMSEC Admissions and Notices","sourceUrl":"https://imsec.ac.in/admissions/admission-procedure","verified":true},{"id":"ims-fees","category":"Admissions","question":"What is the current tuition fee at IMSEC?","keywords":["fee","tuition","course cost","BTech fee","MBA fee","MCA fee","payment"],"answer":"Please open the official fee page for your programme and admission session. The B.Tech fee page currently shows an earlier session and notes that the fee is under revision, so do not rely on an old amount for a new admission. Confirm the payable amount with the admission office before making payment.","sourceTitle":"IMSEC B.Tech Fee Structure","sourceUrl":"https://imsec.ac.in/admissions/fee-structure-btech","verified":true},{"id":"ims-scholarships","category":"Admissions","question":"Does IMSEC offer scholarships or fee support?","keywords":["scholarship","Pragati","UP scholarship","fee concession","financial assistance"],"answer":"The IMSEC admissions FAQ points students to government scholarship options, including U.P. scholarship schemes and AICTE Pragati for eligible students. Eligibility and deadlines depend on the scheme and session. Check current IMSEC notices and the relevant government/AICTE rules before applying.","sourceTitle":"IMSEC Admission FAQ and Notices","sourceUrl":"https://imsec.ac.in/faqadmission","verified":true},{"id":"ims-admission-documents","category":"Admissions","question":"Which documents are needed for IMSEC admission?","keywords":["documents","certificates","marksheets","photos","Aadhaar","admission checklist"],"answer":"Document requirements depend on the programme, category, and current counselling instructions. The IMSEC admission FAQ lists school marksheets/certificates, Aadhaar, and recent photographs among the basic documents, but please use the checklist in the current admission notice and confirm it with the admission office.","sourceTitle":"IMSEC Admission FAQ","sourceUrl":"https://imsec.ac.in/faqadmission","verified":true},{"id":"ims-refund","category":"Admissions","question":"How do I cancel admission or ask for a fee refund?","keywords":["withdraw admission","cancel application","refund","fee return","cancellation"],"answer":"The IMSEC FAQ says cancellation and refunds follow the applicable AKTU and AICTE norms. Rules and deadlines matter, so contact the admissions office and review the current official policy before submitting a cancellation request.","sourceTitle":"IMSEC Admission FAQ","sourceUrl":"https://imsec.ac.in/faqadmission","verified":true},{"id":"ims-no-donation","category":"Admissions","question":"Does IMSEC charge a donation or capitation fee?","keywords":["donation","capitation","extra payment","fraud payment","vigilance"],"answer":"The official fee page states that IMS Engineering College does not take donations or capitation fees. If anyone demands such a payment, use the vigilance contact shown on the official fee page and verify all payments directly with the college.","sourceTitle":"IMSEC Official Fee Information","sourceUrl":"https://imsec.ac.in/admissions/fee-structure-btech","verified":true},{"id":"ims-academic-calendar","category":"Examinations","question":"Where can I find the current IMSEC academic calendar?","keywords":["semester calendar","session dates","holiday list","class calendar","academic schedule"],"answer":"Use the official IMSEC Academic Calendar page and open the current programme and semester calendar. Calendars are session-specific and may be tentative, so check the page again for updates.","sourceTitle":"IMSEC Academic Calendar","sourceUrl":"https://imsec.ac.in/academics/academic-calendar","verified":true},{"id":"ims-exam-dates","category":"Examinations","question":"When are the AKTU semester exams at IMSEC?","keywords":["exam date","end semester","AKTU exam","university timetable","exam schedule","date sheet"],"answer":"AKTU end-semester examination dates can change and may be announced by the university. Check the current IMSEC Academic Calendar and official AKTU/college examination notices. I cannot confirm a current exam date from the static information stored here.","sourceTitle":"IMSEC Academic Calendar","sourceUrl":"https://imsec.ac.in/academics/academic-calendar","verified":true},{"id":"ims-notices","category":"Examinations","question":"Where can I find IMSEC notices and exam updates?","keywords":["notice","circular","latest update","exam notice","important announcement","results"],"answer":"Check the News & Notice section on the official IMSEC website and the Academic Calendar page. For university examinations or results, also follow the current AKTU notice. Always use the latest dated notice.","sourceTitle":"IMSEC Official Website","sourceUrl":"https://imsec.ac.in/","verified":true},{"id":"ims-library-hours","category":"General","question":"What are the IMS Engineering College library hours?","keywords":["library timing","library opening","study room","reading room","exam time library"],"answer":"The official library page lists weekday hours as 9:00 a.m. to 5:30 p.m.; during examinations, it lists 9:00 a.m. to 8:00 p.m. The page says the library is closed on holidays. Check the live library page for any current change.","sourceTitle":"IMSEC Library","sourceUrl":"https://imsec.ac.in/campus/library","verified":true},{"id":"ims-hostel-facilities","category":"General","question":"What hostel facilities are available at IMSEC?","keywords":["hostel","mess","accommodation","residence","Wi-Fi","security","girls hostel","boys hostel"],"answer":"The official Hostel & Mess page describes separate hostel blocks for boys and girls, furnished rooms, 24-hour security and CCTV, Wi-Fi, water and power backup, medical support and ambulance arrangements, indoor games, a sports ground, a book shop, grocery and ATM facilities. Hostel allocation is subject to merit and availability; confirm current details with the college.","sourceTitle":"IMSEC Hostel and Mess","sourceUrl":"https://imsec.ac.in/campus/hostel-and-mess","verified":true},{"id":"ims-hostel-fees-2627","category":"General","question":"What is the hostel fee for 2026–27 at IMSEC?","keywords":["hostel charges","hostel fee","room cost","AC hostel","non AC hostel","2026 27"],"answer":"The official hostel fee page lists 2026–27 annual charges: triple room ₹1,10,000 non-AC or ₹1,40,000 AC; double room ₹1,25,000 non-AC or ₹1,60,000 AC; attached-convenience double rooms for boys ₹1,50,000 non-AC or ₹1,85,000 AC. It also lists ₹5,000 refundable security, and a possible ₹10,000 cooler charge with permission. The page says allocation is by merit and subject to availability. Recheck the official page before paying.","sourceTitle":"IMSEC Hostel Fee Structure 2026–27","sourceUrl":"https://imsec.ac.in/admissions/fee-structure-hostel","verified":true},{"id":"ims-campus-facilities","category":"General","question":"What facilities are available on the IMSEC campus?","keywords":["infrastructure","facilities","classrooms","labs","computer centre","auditorium","gym","campus"],"answer":"The official campus pages describe academic blocks, classrooms, department laboratories, computer facilities, a central library, auditorium and seminar spaces, hostel facilities, gymnasiums, and sports areas. Open the campus and infrastructure pages for the latest facility descriptions.","sourceTitle":"IMSEC Campus and Infrastructure","sourceUrl":"https://imsec.ac.in/campus/","verified":true},{"id":"ims-labs","category":"Departments","question":"What laboratories does IMSEC have for engineering students?","keywords":["laboratories","practical","computer lab","AI lab","robotics","equipment","lab facilities"],"answer":"The official Class Rooms & Labs page lists department laboratories, including computing, software development, AI and machine learning, robotics and automation, communication, electronics, and other programme-specific labs. See that page for the department-wise list; exact availability depends on the programme.","sourceTitle":"IMSEC Class Rooms and Labs","sourceUrl":"https://imsec.ac.in/campus/class-rooms","verified":true},{"id":"ims-sports","category":"Activities","question":"What sports facilities are available at IMSEC?","keywords":["sports","playground","cricket","football","basketball","volleyball","gym"],"answer":"The college FAQ and hostel page describe a sports ground with cricket, football, basketball, and volleyball facilities, along with indoor games. Check the current campus page for updated facilities and event information.","sourceTitle":"IMSEC Campus and Hostel Facilities","sourceUrl":"https://imsec.ac.in/campus/hostel-and-mess","verified":true},{"id":"ims-events","category":"Activities","question":"What events and fests happen at IMSEC?","keywords":["festival","fest","Vibgyor","Chakravyuh","technical event","cultural","sports fest","activities"],"answer":"The official Life@IMSEC page describes cultural and sports events including VIBGYOR and Chakravyuh, as well as technical activities, industrial visits, guest lectures, club activities, Diwali events, and excursions. Event dates and names can change each year, so check the latest events and notices online.","sourceTitle":"Life at IMSEC","sourceUrl":"https://imsec.ac.in/campus/life-at-imsec","verified":true},{"id":"ims-clubs","category":"Activities","question":"Which clubs and societies can students join at IMSEC?","keywords":["clubs","societies","coding club","robotics club","drama","FACES","student groups"],"answer":"The college FAQ and Student Clubs pages mention groups such as coding, robotics, dramatics, Drishti, FACES, and department-level clubs. Club activities and membership details can change; use the official Student Clubs page or ask the relevant department.","sourceTitle":"IMSEC Student Clubs","sourceUrl":"https://imsec.ac.in/campus/students-club","verified":true},{"id":"ims-join-club","category":"Activities","question":"How can I join a club at IMSEC?","keywords":["club membership","join society","club registration","student club contact","participate"],"answer":"Check the official Student Clubs page for the current clubs and activity information, then contact the club or department coordinator listed there. Follow current college announcements for membership and event dates.","sourceTitle":"IMSEC Student Clubs","sourceUrl":"https://imsec.ac.in/campus/students-club","verified":true},{"id":"ims-support","category":"General","question":"What student support services does IMSEC provide?","keywords":["mentor","counselling","counseling","grievance","NSS","student help","career development","support system"],"answer":"The IMSEC academics FAQ describes department student associations, mentoring and counselling cells, the Career Development Cell, NSS, mentor-mentee interactions, guardian faculty members, grievance redressal, anti-ragging support, placement support, industry visits, and student assistantship opportunities. Contact the relevant college office for help with a specific case.","sourceTitle":"IMSEC Academics FAQ","sourceUrl":"https://imsec.ac.in/faqacademics","verified":true},{"id":"ims-antiragging","category":"General","question":"Is ragging allowed at IMSEC?","keywords":["anti ragging","ragging report","bullying","harassment","safety","complaint"],"answer":"The IMSEC general FAQ states that ragging in the college and outside the campus is strictly prohibited. For a concern, use the current anti-ragging or grievance contacts on the official college website, or contact a trusted college authority.","sourceTitle":"IMSEC General FAQ","sourceUrl":"https://imsec.ac.in/faq","verified":true},{"id":"ims-placement-help","category":"General","question":"What placement support does IMSEC provide?","keywords":["placement cell","Career Development Centre","CDC","resume","mock interview","career counselling","recruitment"],"answer":"The official Career Portal describes career counselling, campus recruitment notices, mock interviews, resume workshops, preparation resources, and industrial training opportunities through the Career Development Centre. Students should follow the portal and placement-cell instructions for current drives.","sourceTitle":"IMSEC Career Portal","sourceUrl":"https://imsec.ac.in/placements/career-portal","verified":true},{"id":"ims-placement-contact","category":"General","question":"How do I contact the IMSEC placement cell?","keywords":["placement email","job postings","recruitment","career portal contact","placement officer"],"answer":"The official IMSEC Career Portal lists placement@imsec.ac.in for placement and career-portal questions. Check the portal for current job postings and recruitment notices.","sourceTitle":"IMSEC Career Portal","sourceUrl":"https://imsec.ac.in/placements/career-portal","verified":true},{"id":"ims-campus-tour","category":"General","question":"Can I see a tour of the IMSEC campus?","keywords":["virtual tour","360 tour","campus visit","see campus","visit college"],"answer":"The official IMSEC homepage provides a 360-degree campus tour link. You can also contact the admissions office to ask about an in-person visit or counselling visit.","sourceTitle":"IMSEC Official Website","sourceUrl":"https://imsec.ac.in/","verified":true},{"id":"ims-fee-payment-safety","category":"Admissions","question":"How should I pay IMSEC admission fees safely?","keywords":["payment method","fee transaction","bank transfer","online payment","payment safety"],"answer":"Use only the payment method and account details shown on the official IMSEC fee page or supplied directly by the college. Do not rely on payment details forwarded by an unknown person. Contact admissions to verify the amount and payment instructions for your admission session.","sourceTitle":"IMSEC Official Fee Information","sourceUrl":"https://imsec.ac.in/admissions/fee-structure-btech","verified":true},{"id":"ims-academic-help","category":"Departments","question":"Can I meet a department head before taking admission?","keywords":["meet HOD","talk to faculty","department counselling","course advice","meet department"],"answer":"The IMSEC academics FAQ advises prospective students to visit the admission cell for department information and to arrange a meeting with the relevant head of department if needed. Contact admissions to schedule a current visit.","sourceTitle":"IMSEC Academics FAQ","sourceUrl":"https://imsec.ac.in/faqacademics","verified":true},{"id":"ims-results","category":"Examinations","question":"Where can I check my AKTU exam result?","keywords":["result","marks","grades","AKTU result","semester result"],"answer":"For personal examination results, use the official AKTU result service or the college ERP as directed by IMSEC. This public chatbot does not access student accounts or private marks. Never share your password or student login here.","sourceTitle":"IMSEC Official Website and AKTU","sourceUrl":"https://imsec.ac.in/","verified":true},{"id":"ims-transport","category":"General","question":"How can I ask about transport to the IMSEC campus?","keywords":["bus","transport","commute","nearest station","travel","route"],"answer":"For current transport routes and availability, contact the college through its official contact page. Routes and timings can change, so confirm them with the transport office before planning your trip.","sourceTitle":"Contact IMSEC","sourceUrl":"https://imsec.ac.in/about/contact-us","verified":true},{"id":"ims-resources","category":"General","question":"What learning resources does the IMSEC library provide?","keywords":["books","digital library","e resources","journals","Springer","library resources","OPAC"],"answer":"The official library page describes the Learning Resource Centre, book lending, OPAC/library automation, and electronic resources through services such as the AKTU e-consortium and National Digital Library. Access and borrowing rules are listed on the library page.","sourceTitle":"IMSEC Library","sourceUrl":"https://imsec.ac.in/campus/library","verified":true},{"id":"ims-activities-industrial","category":"Activities","question":"Does IMSEC organize industrial visits and guest lectures?","keywords":["industry visit","industrial training","guest speaker","seminar","workshop","industry interaction"],"answer":"The official Life@IMSEC page describes projects, industrial visits, guest lectures, technical activities, and club events as part of student life. Check current department and college notices for upcoming dates.","sourceTitle":"Life at IMSEC","sourceUrl":"https://imsec.ac.in/campus/life-at-imsec","verified":true},{"id":"ims-faculty-directory","category":"Departments","question":"Where can I find faculty profiles and information at IMSEC?","keywords":["faculty directory","teacher","lecturer","professor","faculty names","staff profiles","department faculty","HOD"],"answer":"The official Faculty page groups faculty by department and links to department faculty pages and profiles. Open the directory for current names and details, since staff listings can change. For a meeting or department-specific question, use the college Contact page to find the relevant department contact.","sourceTitle":"IMSEC Faculty Directory","sourceUrl":"https://imsec.ac.in/faculty","verified":true},{"id":"ims-current-info","category":"General","question":"How can I make sure the information in this chatbot is current?","keywords":["latest information","verify source","updated data","wrong answer","report correction","official information"],"answer":"Open the official source link shown with an answer and check the latest dated notice. Fees, deadlines, schedules, programme intakes, and hostel availability can change. If a source appears outdated or incorrect, contact the relevant IMSEC office before acting.","sourceTitle":"IMSEC Official Website","sourceUrl":"https://imsec.ac.in/","verified":true}];
+      const stopWords = new Set(["the","and","for","are","was","were","what","where","when","how","can","could","would","should","does","did","is","it","my","our","your","to","of","in","on","at","a","an","i","me","we","you","please","tell","about","find","get","give","show","want","know","college","university"]);
+      const el = id => document.getElementById(id);
+      let entries = loadEntries();
+      let activeCategory = "All";
+      let toastTimer;
+
+      function loadEntries() {
+        try {
+          const stored = localStorage.getItem(STORE_KEY);
+          const parsed = stored ? JSON.parse(stored) : [];
+          const current = Array.isArray(parsed) ? parsed.filter(isUsableEntry) : [];
+          const installedVersion = localStorage.getItem(BUNDLE_VERSION_KEY);
+          if (installedVersion !== BUNDLE_VERSION) {
+            const ids = new Set(current.map(entry => entry.id));
+            const merged = [...current, ...bundledEntries.filter(entry => !ids.has(entry.id))];
+            localStorage.setItem(STORE_KEY, JSON.stringify(merged));
+            localStorage.setItem(BUNDLE_VERSION_KEY, BUNDLE_VERSION);
+            return merged;
+          }
+          return current;
+        } catch (error) {
+          return bundledEntries.slice();
+        }
+      }
+
+      function isSafeUrl(value) {
+        try { const u = new URL(value); return u.protocol === "https:" || u.protocol === "http:"; }
+        catch { return false; }
+      }
+
+      function isUsableEntry(item) {
+        return item && item.verified === true && typeof item.id === "string" &&
+          typeof item.question === "string" && item.question.trim() &&
+          typeof item.answer === "string" && item.answer.trim() &&
+          typeof item.sourceTitle === "string" && item.sourceTitle.trim() &&
+          isSafeUrl(item.sourceUrl) && categories.includes(item.category);
+      }
+
+      function saveEntries() {
+        try {
+          localStorage.setItem(STORE_KEY, JSON.stringify(entries));
+          return true;
+        } catch (error) {
+          showToast("Browser storage is unavailable. Export your answers to keep a backup.");
+          return false;
+        }
+      }
+
+      function normalize(text) {
+        return String(text || "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+      }
+
+      function stem(word) {
+        if (word.length > 5 && word.endsWith("ies")) return word.slice(0, -3) + "y";
+        if (word.length > 4 && word.endsWith("es")) return word.slice(0, -2);
+        if (word.length > 3 && word.endsWith("s")) return word.slice(0, -1);
+        return word;
+      }
+
+      function tokens(text) {
+        return new Set(normalize(text).split(" ").map(stem).filter(word => word.length > 2 && !stopWords.has(word)));
+      }
+
+      function scoreEntry(query, entry) {
+        const q = normalize(query);
+        const qTokens = tokens(query);
+        const questionTokens = tokens(entry.question);
+        const keywordTokens = tokens(Array.isArray(entry.keywords) ? entry.keywords.join(" ") : entry.keywords);
+        const categoryTokens = tokens(entry.category);
+        const answerTokens = tokens(entry.answer);
+        let score = 0;
+        let matched = 0;
+        qTokens.forEach(token => {
+          if (keywordTokens.has(token)) { score += 3; matched++; }
+          else if (questionTokens.has(token)) { score += 2; matched++; }
+          else if (categoryTokens.has(token)) { score += 1.3; matched++; }
+          else if (answerTokens.has(token)) { score += .25; }
+        });
+        const phraseTarget = normalize(entry.question + " " + (Array.isArray(entry.keywords) ? entry.keywords.join(" ") : entry.keywords));
+        if (q.length > 4 && phraseTarget.includes(q)) score += 3;
+        const coverage = qTokens.size ? matched / qTokens.size : 0;
+        const threshold = qTokens.size <= 2 ? 2.1 : 2.8;
+        return { entry, score, coverage, matched, accepted: score >= threshold && (qTokens.size <= 3 || coverage >= .28) };
+      }
+
+      function renderFilters() {
+        const host = el("categoryFilters");
+        host.replaceChildren();
+        categories.forEach(category => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "category-filter" + (category === activeCategory ? " active" : "");
+          button.textContent = category;
+          button.setAttribute("aria-pressed", String(category === activeCategory));
+          button.addEventListener("click", () => { activeCategory = category; renderLibrary(); });
+          host.append(button);
+        });
+      }
+
+      function renderLibrary() {
+        const list = el("entryList");
+        const count = entries.filter(item => item.verified).length;
+        el("entryCount").textContent = `${count} verified`;
+        list.replaceChildren();
+        const visible = entries.filter(item => activeCategory === "All" || item.category === activeCategory);
+        if (!visible.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-library";
+          const strong = document.createElement("strong");
+          strong.textContent = count ? "No answers in this topic yet" : "No college answers added yet";
+          const text = document.createElement("span");
+          text.textContent = "Add a current answer from an official college page or notice. The chatbot will use it as its source.";
+          empty.append(strong, text);
+          list.append(empty);
+        } else {
+          visible.forEach(entry => {
+            const card = document.createElement("article");
+            card.className = "entry";
+            const top = document.createElement("div"); top.className = "entry-top";
+            const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = entry.category;
+            const actions = document.createElement("div"); actions.className = "entry-actions";
+            const edit = document.createElement("button"); edit.type = "button"; edit.className = "mini-btn"; edit.textContent = "Edit"; edit.setAttribute("aria-label", `Edit ${entry.question}`); edit.addEventListener("click", () => openEditor(entry));
+            const remove = document.createElement("button"); remove.type = "button"; remove.className = "mini-btn"; remove.textContent = "Remove"; remove.setAttribute("aria-label", `Remove ${entry.question}`); remove.addEventListener("click", () => removeEntry(entry.id));
+            actions.append(edit, remove); top.append(tag, actions);
+            const question = document.createElement("h3"); question.textContent = entry.question;
+            const answer = document.createElement("p"); answer.textContent = entry.answer.length > 118 ? entry.answer.slice(0, 115) + "…" : entry.answer;
+            const source = document.createElement("p"); source.textContent = `Source: ${entry.sourceTitle}`;
+            card.append(top, question, answer, source); list.append(card);
+          });
+        }
+        renderFilters();
+      }
+
+      function showToast(message) {
+        const toast = el("toast"); toast.textContent = message; toast.classList.add("show");
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+      }
+
+      function appendMessage(kind, text, entry = null) {
+        el("welcome").hidden = true;
+        const row = document.createElement("div"); row.className = `message-row ${kind}`;
+        if (kind !== "user") {
+          const avatar = document.createElement("div"); avatar.className = "message-avatar"; avatar.textContent = "💬"; avatar.setAttribute("aria-hidden", "true"); row.append(avatar);
+        }
+        const bubble = document.createElement("div"); bubble.className = "bubble"; bubble.textContent = text;
+        if (entry) {
+          const meta = document.createElement("div"); meta.className = "answer-meta";
+          const label = document.createElement("span"); label.textContent = "Verified source:";
+          const link = document.createElement("a"); link.className = "source-link"; link.href = entry.sourceUrl; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = entry.sourceTitle;
+          meta.append(label, link); bubble.append(meta);
+        }
+        row.append(bubble); el("messages").append(row); el("chatBody").scrollTop = el("chatBody").scrollHeight;
+        return row;
+      }
+
+      function appendClarification(matches) {
+        const row = appendMessage("bot", "I found a few possible answers. Which topic do you mean?");
+        const options = document.createElement("div"); options.className = "clarify-options";
+        matches.slice(0, 3).forEach(match => {
+          const button = document.createElement("button"); button.type = "button"; button.textContent = `${match.entry.category}: ${match.entry.question}`;
+          button.addEventListener("click", () => appendMessage("bot", match.entry.answer, match.entry)); options.append(button);
+        });
+        row.querySelector(".bubble").append(options); el("chatBody").scrollTop = el("chatBody").scrollHeight;
+      }
+
+      function appendFacultyContacts(row) {
+        const bubble = row.querySelector(".bubble");
+        const panel = document.createElement("section");
+        panel.className = "contact-panel";
+        const title = document.createElement("h4");
+        title.textContent = "Contact IMSEC faculty";
+        const intro = document.createElement("p");
+        intro.textContent = "Email the Head of your department, or use the main college contact if you are unsure which department to ask.";
+        const grid = document.createElement("div");
+        grid.className = "contact-grid";
+        const departments = [
+          ["Applied Sciences", "hodas@imsec.ac.in"],
+          ["Biotechnology", "hodbt@imsec.ac.in"],
+          ["Civil", "hodce@imsec.ac.in"],
+          ["Computer Science & Engineering", "hodcse@imsec.ac.in"],
+          ["Computer Science", "hodcs@imsec.ac.in"],
+          ["Information Technology", "hodit@imsec.ac.in"],
+          ["Electrical & Electronics", "hoden@imsec.ac.in"],
+          ["Electronics & Communication", "hodece@imsec.ac.in"],
+          ["Mechanical", "hodme@imsec.ac.in"],
+          ["MBA", "hodmba@imsec.ac.in"],
+          ["MCA", "hodmca@imsec.ac.in"]
+        ];
+        departments.forEach(([department, email]) => {
+          const item = document.createElement("div"); item.className = "contact-item";
+          const label = document.createElement("strong"); label.textContent = department + ":";
+          const link = document.createElement("a"); link.href = `mailto:${email}`; link.textContent = email;
+          item.append(label, link); grid.append(item);
+        });
+        const main = document.createElement("p");
+        main.append(document.createTextNode("Main college: "));
+        const phone = document.createElement("a"); phone.href = "tel:+911204940000"; phone.textContent = "0120-4940000";
+        main.append(phone, document.createTextNode(" · "));
+        const email = document.createElement("a"); email.href = "mailto:imsec@imsec.ac.in"; email.textContent = "imsec@imsec.ac.in";
+        main.append(email);
+        const links = document.createElement("p");
+        links.append(document.createTextNode("Admissions: "));
+        const admissionPhone = document.createElement("a"); admissionPhone.href = "tel:+919821396581"; admissionPhone.textContent = "+91 9821396581/82/83";
+        links.append(admissionPhone, document.createTextNode(" · "));
+        const admissionEmail = document.createElement("a"); admissionEmail.href = "mailto:enquiry@imsec.ac.in"; admissionEmail.textContent = "enquiry@imsec.ac.in";
+        links.append(admissionEmail, document.createTextNode(" · Toll-free 1800-102-8393"));
+        const source = document.createElement("p");
+        const contactPage = document.createElement("a"); contactPage.href = "https://imsec.ac.in/about/contact-us"; contactPage.target = "_blank"; contactPage.rel = "noopener noreferrer"; contactPage.textContent = "Official contact page";
+        source.append(contactPage, document.createTextNode(" · "));
+        const facultyPage = document.createElement("a"); facultyPage.href = "https://imsec.ac.in/faculty"; facultyPage.target = "_blank"; facultyPage.rel = "noopener noreferrer"; facultyPage.textContent = "Faculty directory";
+        source.append(facultyPage);
+        panel.append(title, intro, grid, main, links, source);
+        bubble.append(panel);
+        el("chatBody").scrollTop = el("chatBody").scrollHeight;
+      }
+
+      function answerQuestion(question) {
+        const available = entries.filter(item => item.verified && isUsableEntry(item));
+        const ranked = available.map(entry => scoreEntry(question, entry)).filter(result => result.accepted).sort((a, b) => b.score - a.score);
+        if (!ranked.length) {
+          const row = appendMessage("bot", "I couldn't find a verified answer in this chatbot's knowledge library, so I won't guess. Please contact the relevant IMSEC department faculty or Head of Department using the official details below.");
+          appendFacultyContacts(row);
+          return;
+        }
+        if (ranked.length > 1 && Math.abs(ranked[0].score - ranked[1].score) < .35) {
+          appendClarification(ranked.slice(0, 3));
+          return;
+        }
+        appendMessage("bot", ranked[0].entry.answer, ranked[0].entry);
+      }
+
+      function submitQuestion(value) {
+        const question = String(value || "").trim();
+        if (!question) return;
+        appendMessage("user", question);
+        el("questionInput").value = ""; el("questionInput").style.height = "auto";
+        el("sendBtn").disabled = true; el("assistantStatus").textContent = "Looking through verified answers…";
+        const typingRow = document.createElement("div"); typingRow.className = "message-row"; typingRow.innerHTML = '<div class="message-avatar" aria-hidden="true">💬</div><div class="bubble"><span class="typing" aria-label="Searching"><i></i><i></i><i></i></span></div>';
+        el("messages").append(typingRow); el("chatBody").scrollTop = el("chatBody").scrollHeight;
+        setTimeout(() => {
+          typingRow.remove(); answerQuestion(question); el("sendBtn").disabled = false; el("assistantStatus").textContent = "Loaded with public IMSEC information and source links"; el("questionInput").focus();
+        }, 350);
+      }
+
+      function openEditor(entry = null) {
+        el("entryForm").reset();
+        el("entryId").value = entry?.id || "";
+        el("editorTitle").textContent = entry ? "Edit an approved answer" : "Add an approved answer";
+        if (entry) {
+          el("entryCategory").value = entry.category;
+          el("entryQuestion").value = entry.question;
+          el("entryKeywords").value = Array.isArray(entry.keywords) ? entry.keywords.join(", ") : (entry.keywords || "");
+          el("entryAnswer").value = entry.answer;
+          el("entrySource").value = entry.sourceTitle;
+          el("entryUrl").value = entry.sourceUrl;
+          el("entryVerified").checked = true;
+        }
+        el("editorBackdrop").classList.add("open");
+        setTimeout(() => el("entryCategory").focus(), 0);
+      }
+
+      function closeEditor() { el("editorBackdrop").classList.remove("open"); }
+
+      function removeEntry(id) {
+        const entry = entries.find(item => item.id === id);
+        if (!entry) return;
+        if (!window.confirm(`Remove this answer from the chatbot?\n\n${entry.question}`)) return;
+        entries = entries.filter(item => item.id !== id); saveEntries(); renderLibrary(); showToast("Answer removed from this browser.");
+      }
+
+      function downloadJson(filename, value) {
+        const blob = new Blob([JSON.stringify(value, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = filename; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      el("chatForm").addEventListener("submit", event => { event.preventDefault(); submitQuestion(el("questionInput").value); });
+      el("questionInput").addEventListener("input", event => { event.target.style.height = "auto"; event.target.style.height = Math.min(event.target.scrollHeight, 120) + "px"; });
+      el("questionInput").addEventListener("keydown", event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); el("chatForm").requestSubmit(); } });
+      document.querySelectorAll(".suggestion").forEach(button => button.addEventListener("click", () => submitQuestion(button.dataset.query)));
+      el("addEntryBtn").addEventListener("click", () => openEditor());
+      el("closeEditorBtn").addEventListener("click", closeEditor);
+      el("cancelEditorBtn").addEventListener("click", closeEditor);
+      el("editorBackdrop").addEventListener("click", event => { if (event.target === el("editorBackdrop")) closeEditor(); });
+      document.addEventListener("keydown", event => { if (event.key === "Escape") closeEditor(); });
+      el("entryForm").addEventListener("submit", event => {
+        event.preventDefault();
+        const sourceUrl = el("entryUrl").value.trim();
+        if (!isSafeUrl(sourceUrl)) { showToast("Use an official source link beginning with http:// or https://."); return; }
+        if (!el("entryVerified").checked) { showToast("Confirm the answer against its official source before saving."); return; }
+        const id = el("entryId").value || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+        const item = {
+          id,
+          category: el("entryCategory").value,
+          question: el("entryQuestion").value.trim(),
+          keywords: el("entryKeywords").value.split(",").map(value => value.trim()).filter(Boolean),
+          answer: el("entryAnswer").value.trim(),
+          sourceTitle: el("entrySource").value.trim(),
+          sourceUrl,
+          verified: true,
+          updatedAt: new Date().toISOString()
+        };
+        if (!item.question || !item.answer || !item.sourceTitle) { showToast("Please complete the question, answer, and source title."); return; }
+        const existing = entries.findIndex(entry => entry.id === id);
+        if (existing >= 0) entries[existing] = item; else entries.unshift(item);
+        saveEntries(); renderLibrary(); closeEditor(); showToast(existing >= 0 ? "Approved answer updated." : "Approved answer added.");
+      });
+      el("exportBtn").addEventListener("click", () => {
+        if (!entries.length) { showToast("There are no answers to export yet."); return; }
+        downloadJson("college-chatbot-knowledge.json", entries);
+      });
+      el("templateBtn").addEventListener("click", () => {
+        downloadJson("college-faq-template.json", [{
+          category: "Examinations",
+          question: "Where can I find the current exam timetable?",
+          keywords: ["exam schedule", "examination dates", "timetable"],
+          answer: "Add the answer shown in your current official notice.",
+          sourceTitle: "Add the title of the official college notice",
+          sourceUrl: "https://",
+          verified: false
+        }]);
+        showToast("Template downloaded. Replace the example with verified college information.");
+      });
+      el("importBtn").addEventListener("click", () => el("fileInput").click());
+      el("fileInput").addEventListener("change", async event => {
+        const file = event.target.files?.[0]; if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          const incoming = Array.isArray(parsed) ? parsed : parsed.entries;
+          if (!Array.isArray(incoming)) throw new Error("The JSON must contain an array of FAQ entries.");
+          const valid = incoming.filter(isUsableEntry);
+          if (!valid.length) throw new Error("No verified entries with safe source links were found.");
+          const byId = new Map(entries.map(entry => [entry.id, entry]));
+          valid.forEach(entry => byId.set(entry.id, { ...entry, importedAt: new Date().toISOString() }));
+          entries = Array.from(byId.values()); saveEntries(); renderLibrary(); showToast(`Imported ${valid.length} verified answer${valid.length === 1 ? "" : "s"}.`);
+        } catch (error) { showToast(error.message || "Could not read that JSON file."); }
+        event.target.value = "";
+      });
+
+      renderLibrary();
+    })();
+  </script>
+</body>
+</html>
